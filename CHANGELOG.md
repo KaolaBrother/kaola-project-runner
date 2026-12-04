@@ -28,6 +28,24 @@ Seats: restart required
 
 - **Hermes Agent 0.22.6 verified (#1053).** `acp_verified_versions` is `cli=0.22.6;agent=hermes-agent/0.22.6;protocol=1;condition=macbook-20261103-native-config-update-unmapped` from a live MacBook run of the in-repo `kaola-hermes-acp.py` against v0.22.6 (commit `f0d94882e8`): `initialize` keeps protocol 1 and the 0.22.5 shape, `session/set_model`/`set_mode` still return `{}`, `session/load` still omits `sessionId` and reads back `deepseek:deepseek-flash` / `dont_ask`, a prompt ended `end_turn`, and a cancelled turn ended `cancelled`. 0.22.6 adds native `configOptions` (`edit_approval_policy`, `model`, `reasoning_effort`) and a `config_option_update` notification; the adapter replaces the reply list with `model`/`mode` but forwards the update unchanged, so a holder `session_meta.configOptions` mirror can carry the native ids (model stays readable; mode appears as `edit_approval_policy`). That is the named condition — an editor-view follow-up, not an execution blocker. `reasoning_effort` exists natively but the adapter does not surface it. MacBook, Mini and Studio are on 0.22.6; Mini and Studio were verified by version/commit/stamp and `hermes acp --check`, not a live ACP session. **Seats: restart required** (`platforms/hermes.yaml` is in the operator diff).
 
+- Adopt Codex CLI `0.166.0` as the verified ACP child CLI with adapter
+  `@agentclientprotocol/codex-acp` `2.5.0` (protocol 1), closing the
+  MacBook/Mini `0.165.0` vs Studio `0.166.0` drift upward (KPM #1052). Live
+  proof on an isolated `0.166.0` install (fleet binary untouched, actual child
+  process ancestry captured): `initialize` + `session/new` (protocol 1,
+  `agentInfo` 2.5.0), exact `mode`/`model`/`reasoning_effort`/`fast-mode`
+  applies, an execute-tool turn with `end_turn`, `read-only` permission
+  `allow_once` settlement, `workspace-write` without a permission, busy
+  `_session/steering` `steer_injected` consumed by the same turn, native-ID
+  `resume` across a fresh holder, compaction `in_progress`→`completed` with
+  `compact_reload_delivered`, a killed app-server surfacing JSON-RPC `1001` as
+  `turn_failed`, and exact stops with zero residual PIDs. `0.166.0` is outside
+  the adapter's declared `@openai/codex: ^0.165.0` dependency range; the
+  launched child is `CODEX_PATH`-selected, not the nested package, and this
+  pair is now live-verified. `configOptions` also advertise
+  `collaboration_mode` (`default`/`plan`), which the Runner does not drive.
+  Seats: restart not required (verified-version record only).
+
 ## 0.9.41 — 2026-11-02 (simplest Sideagent bind/maintain redo)
 
 Seats: restart required
